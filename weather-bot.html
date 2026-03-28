@@ -615,9 +615,153 @@
     min-width: 50px;
     text-align: right;
   }
+  /* Weather Background Effects */
+  #weather-effects {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .effect-rain {
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(200,200,255,0.05) 100%);
+    animation: rainDrop 0.5s linear infinite;
+  }
+  .effect-cloud {
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 60%);
+    animation: cloudMove 15s alternate infinite linear;
+  }
+  .effect-sun {
+    background: radial-gradient(circle at 100% 0%, rgba(255,215,0,0.1) 0%, transparent 40%);
+    animation: sunPulse 3s alternate infinite ease-in-out;
+  }
+  @keyframes rainDrop {
+    0% { background-position: 0 0; }
+    100% { background-position: 10px 100vh; }
+  }
+  @keyframes cloudMove {
+    0% { transform: translateX(-3%); }
+    100% { transform: translateX(3%); }
+  }
+  @keyframes sunPulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.1); opacity: 1; }
+  }
+
+  /* AQI Badge */
+  .aqi-badge {
+    background: rgba(0,212,255,0.15);
+    color: var(--accent);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0,212,255,0.1);
+  }
+  .aqi-badge.good { background: rgba(125,255,138,0.15); color: var(--accent3); box-shadow: 0 0 15px rgba(125,255,138,0.1); }
+  .aqi-badge.moderate { background: rgba(255,215,0,0.15); color: #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.1); }
+  .aqi-badge.poor { background: rgba(255,107,53,0.15); color: var(--accent2); box-shadow: 0 0 15px rgba(255,107,53,0.1); }
+
+  /* Forecast Cards */
+  .forecast-scroll::-webkit-scrollbar { height: 6px; }
+  .forecast-scroll::-webkit-scrollbar-track { background: var(--surface2); border-radius: 4px; }
+  .forecast-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  
+  .fc-card {
+    min-width: 90px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .fc-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 15px rgba(0,212,255,0.15);
+  }
+  .fc-day { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+  .fc-icon { font-size: 1.8rem; margin: 4px 0; }
+  .fc-temp { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text); }
+  .fc-temp span { color: var(--muted); font-size: 0.7rem; }
+  
+  /* Hover effects */
+  .weather-card { transition: all 0.3s; }
+  .weather-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--glow); }
+  /* Rain Predictor */
+  .rain-pred-section {
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .rp-bars {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    height: 80px;
+    margin-top: 10px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+  }
+  .rp-bars::-webkit-scrollbar { height: 4px; }
+  .rp-bars::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .rp-bar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 30px;
+  }
+  .rp-bar {
+    width: 20px;
+    background: rgba(0,212,255,0.2);
+    border-radius: 4px;
+    transition: all 0.3s;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+  }
+  .rp-bar-inner {
+    width: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: height 0.5s ease-out;
+  }
+  .rp-time { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+  .rp-val { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: #fff; margin-bottom: 2px; text-shadow: 0 0 2px #000; z-index: 1; position: absolute; bottom: 0; width: 100%; text-align: center; }
+
+  /* Alternative Route UI */
+  .route-item {
+    font-size: 0.8rem;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    border-left: 3px solid transparent;
+  }
+  .route-primary { border-left-color: var(--accent); background: rgba(0,212,255,0.05); }
+  .route-alt { border-left-color: #888; color: var(--muted); }
+  .best-time-box {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(125,255,138,0.1);
+    color: var(--accent3);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 </style>
 </head>
 <body>
+<div id="weather-effects"></div>
 
 <div class="container">
   <header>
@@ -739,20 +883,52 @@
       </div>
       <div style="font-size:1.5rem; margin-bottom:8px;" id="wDesc">—</div>
       <div class="weather-cards" id="weatherCards"></div>
+      
+      <!-- Rain Predictor -->
+      <div class="rain-pred-section" id="rainPredSection" style="display:none;">
+        <div class="panel-title" style="margin-bottom: 8px;">বৃষ্টির পূর্বাভাস (আগামী ১২ ঘণ্টা)</div>
+        <div class="rp-bars" id="rainBars"></div>
+      </div>
+
+      <!-- AQI Section -->
+      <div class="aqi-section" id="aqiSection" style="margin-top: 20px; padding: 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; gap: 14px;">
+        <div class="aqi-badge">AQI <span id="aqiValue">—</span></div>
+        <div class="aqi-text" style="flex: 1;">
+          <div class="aqi-title" id="aqiTitle" style="font-size: 1rem;">বাতাসের মান অজানা</div>
+          <div class="aqi-desc" id="aqiDesc" style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 1px;">—</div>
+        </div>
+      </div>
+
+      <!-- 7-Day Forecast -->
+      <div class="forecast-section" style="margin-top: 24px;">
+        <div class="panel-title" style="margin-bottom: 12px;">আগামী ৭ দিনের পূর্বাভাস</div>
+        <div class="forecast-scroll" id="forecastCards" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px;">
+          <!-- Forecast cards will be injected here -->
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- TRAFFIC TAB -->
   <div id="tab-traffic" class="tab-content">
     <div class="setup-panel">
-      <div class="panel-title">🚦 ট্রাফিক পরিস্থিতি</div>
+      <div class="panel-title">🚦 রুট ও ট্রাফিক (GPS ট্র্যাক)</div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>কোথায় যাবেন? (Destination)</label>
+        <div class="location-bar">
+          <input type="text" id="destLocation" placeholder="গন্তব্যের নাম লিখুন (যেমন: গুলশান)" />
+        </div>
+      </div>
       <button class="btn btn-primary" onclick="fetchTrafficManual()" style="width:100%">
-        🔄 ট্রাফিক চেক করুন
+        🔄 রুট ও ট্রাফিক চেক করুন
       </button>
+      <div style="text-align:center; margin-top: 10px; font-size: 0.8rem; color: var(--muted);">
+        💡 টিপ: ম্যাপের যেকোনো জায়গায় ক্লিক করে বর্তমান অবস্থান বা গন্তব্য সেট করতে পারবেন।
+      </div>
     </div>
 
     <div class="traffic-section" id="trafficDisplay">
-      <div class="panel-title">রাস্তার অবস্থা</div>
+      <div class="panel-title">রাস্তার অবস্থা ও রুট</div>
       <div class="traffic-status" id="trafficStatus">
         <div class="traffic-indicator traffic-green"></div>
         <div class="traffic-text">
@@ -889,6 +1065,32 @@ function initMap() {
     maxZoom: 18
   }).addTo(state.map);
   updateMapLocation();
+
+  // Add map click listener
+  state.map.on('click', function(e) {
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+    const popupContent = `
+      <div style="text-align:center;">
+        <b>এই লোকেশন সেট করুন:</b><br><br>
+        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem; margin-bottom: 5px; width: 100%; border-radius:4px;" onclick="setFromMap('start', ${lat}, ${lng})">📍 বর্তমান অবস্থান</button><br>
+        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem; width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-radius:4px;" onclick="setFromMap('dest', ${lat}, ${lng})">🏁 গন্তব্য</button>
+      </div>
+    `;
+    L.popup().setLatLng(e.latlng).setContent(popupContent).openOn(state.map);
+  });
+}
+
+function setFromMap(type, lat, lng) {
+  state.map.closePopup();
+  if (type === 'start') {
+    state.lat = lat;
+    state.lon = lng;
+    document.getElementById('locationName').value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    updateMapLocation();
+  } else if (type === 'dest') {
+    document.getElementById('destLocation').value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+  }
 }
 
 function updateMapLocation() {
@@ -907,10 +1109,14 @@ function updateMapLocation() {
 
 // === WEATHER API ===
 async function fetchWeather() {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,precipitation,surface_pressure&timezone=Asia%2FDhaka`;
-  const res = await fetch(url);
-  const data = await res.json();
-  return data.current;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,precipitation,surface_pressure&daily=weather_code,temperature_2m_max,temperature_2m_min&hourly=precipitation_probability&timezone=Asia%2FDhaka`;
+  const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${state.lat}&longitude=${state.lon}&current=us_aqi`;
+  
+  const [resW, resA] = await Promise.all([fetch(url), fetch(aqiUrl).catch(() => null)]);
+  const dataW = await resW.json();
+  const dataA = resA ? await resA.json() : null;
+  
+  return { weather: dataW, aqi: dataA?.current?.us_aqi || null };
 }
 
 async function fetchWeatherManual() {
@@ -920,8 +1126,8 @@ async function fetchWeatherManual() {
   try {
     const loc = document.getElementById('locationName').value;
     if (loc && !loc.includes(',')) await geocodeLocation(loc);
-    const w = await fetchWeather();
-    displayWeather(w);
+    const data = await fetchWeather();
+    displayWeather(data.weather.current, data.weather.daily, data.weather.hourly, data.aqi);
     document.getElementById('tab-weather').querySelector('.setup-panel').style.display = 'none';
     switchTabDirect('weather');
   } catch(e) {
@@ -941,9 +1147,33 @@ async function geocodeLocation(name) {
       state.lon = parseFloat(data[0].lon);
     }
   } catch(e) {}
+  return { lat: state.lat, lon: state.lon };
 }
 
-function displayWeather(w) {
+async function geocodeDest(name) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=json&limit=1`);
+    const data = await res.json();
+    if (data.length > 0) return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+  } catch(e) {}
+  return null;
+}
+
+function updateWeatherEffects(code) {
+  const container = document.getElementById('weather-effects');
+  container.innerHTML = ''; // Clear existing
+  let html = '';
+  // Sun logic
+  if (code <= 1) html = '<div class="effect-sun" style="width:100%; height:100%;"></div>';
+  // Cloud logic
+  else if (code >= 2 && code <= 3) html = '<div class="effect-cloud" style="width:200%; height:100%;"></div>';
+  // Rain logic
+  else if (code >= 51) html = '<div class="effect-rain" style="width:100%; height:100%;"></div>';
+  
+  container.innerHTML = html;
+}
+
+function displayWeather(w, daily, hourly, aqi) {
   const [icon, desc] = WMO_CODES[w.weather_code] || ['🌡','অজানা'];
   document.getElementById('wLocation').textContent = document.getElementById('locationName').value || 'ঢাকা';
   document.getElementById('wTime').textContent = new Date().toLocaleString('bn-BD', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
@@ -963,11 +1193,72 @@ function displayWeather(w) {
     `<div class="weather-card"><div class="w-icon">${c.icon}</div><div class="w-value">${c.value}</div><div class="w-label">${c.label}</div></div>`
   ).join('');
 
+  // 7-day Forecast
+  if (daily) {
+    const days = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+    let fcHtml = '';
+    for(let i=1; i<daily.time.length; i++) {
+       const d = new Date(daily.time[i]);
+       const dName = days[d.getDay()];
+       const dIcon = WMO_CODES[daily.weather_code[i]] ? WMO_CODES[daily.weather_code[i]][0] : '🌡';
+       fcHtml += `<div class="fc-card">
+         <div class="fc-day">${dName}</div>
+         <div class="fc-icon">${dIcon}</div>
+         <div class="fc-temp">${Math.round(daily.temperature_2m_max[i])}° <span>${Math.round(daily.temperature_2m_min[i])}°</span></div>
+       </div>`;
+    }
+    document.getElementById('forecastCards').innerHTML = fcHtml;
+  }
+
+  // AQI Badge
+  if (aqi !== null) {
+    document.getElementById('aqiValue').textContent = aqi;
+    const badge = document.querySelector('.aqi-badge');
+    const aqiTitle = document.getElementById('aqiTitle');
+    const aqiDesc = document.getElementById('aqiDesc');
+    badge.className = 'aqi-badge';
+    if (aqi <= 50) { badge.classList.add('good'); aqiTitle.textContent = 'খুব ভালো'; aqiDesc.textContent = 'বায়ুর মান চমৎকার।'; }
+    else if (aqi <= 100) { badge.classList.add('moderate'); aqiTitle.textContent = 'মাঝারি'; aqiDesc.textContent = 'বায়ুর মান গ্রহণযোগ্য।'; }
+    else { badge.classList.add('poor'); aqiTitle.textContent = 'অস্বাস্থ্যকর'; aqiDesc.textContent = 'সতর্কতা প্রয়োজন, মাস্ক পরুন।'; }
+  } else {
+    document.getElementById('aqiSection').style.display = 'none';
+  }
+
+  // Rain Probabilities (Next 12 Hours)
+  if (hourly && hourly.precipitation_probability) {
+    const nowHour = new Date().getHours();
+    let barHtml = '';
+    
+    // Find index of current hour in hourly.time
+    const nowISO = new Date().toISOString().substring(0, 13) + ':00';
+    let startIndex = hourly.time.findIndex(t => t.startsWith(nowISO));
+    if (startIndex === -1) startIndex = 0; // fallback
+
+    for (let i = startIndex; i < startIndex + 12 && i < hourly.time.length; i++) {
+        const d = new Date(hourly.time[i]);
+        const hLabel = d.getHours() === 0 ? '12AM' : d.getHours() > 12 ? (d.getHours() - 12) + 'PM' : d.getHours() + (d.getHours() === 12 ? 'PM' : 'AM');
+        const prob = hourly.precipitation_probability[i];
+        const height = Math.max(prob, 5); // min 5% height for visibility
+        barHtml += `<div class="rp-bar-container">
+          <div class="rp-bar" style="height: 100%;">
+            <div class="rp-val">${prob}%</div>
+            <div class="rp-bar-inner" style="height: ${height}%; background: ${prob > 50 ? '#0070ff' : 'var(--accent)'}"></div>
+          </div>
+          <div class="rp-time">${hLabel}</div>
+        </div>`;
+    }
+    document.getElementById('rainBars').innerHTML = barHtml;
+    document.getElementById('rainPredSection').style.display = 'block';
+  }
+
+  updateWeatherEffects(w.weather_code);
   document.getElementById('weatherDisplay').classList.add('visible');
   state.weatherData = w;
 }
 
 // === TRAFFIC ===
+let routeLayers = [];
+
 async function fetchTrafficManual() {
   const btn = event.target;
   btn.innerHTML = '<span class="spinner"></span>লোড হচ্ছে...';
@@ -976,32 +1267,117 @@ async function fetchTrafficManual() {
   if (!state.map) {
     document.getElementById('trafficDisplay').classList.add('visible');
     setTimeout(() => { initMap(); updateMapLocation(); }, 300);
-  }
-  document.getElementById('trafficDisplay').classList.add('visible');
-
-  // Simulate traffic (OpenStreetMap doesn't provide live traffic, this is time-based estimation)
-  const hour = new Date().getHours();
-  let level, title, desc, colorClass;
-
-  if ((hour >= 7 && hour <= 10) || (hour >= 17 && hour <= 20)) {
-    level = 'red'; title = '🔴 যানজট বেশি'; desc = 'পিক আওয়ার — রাস্তায় ভিড় বেশি। বের হতে বাড়তি সময় রাখুন।';
-  } else if ((hour >= 11 && hour <= 16) || (hour >= 20 && hour <= 22)) {
-    level = 'yellow'; title = '🟡 মাঝারি যানজট'; desc = 'স্বাভাবিক ট্রাফিক। সতর্কে চালান।';
   } else {
-    level = 'green'; title = '🟢 রাস্তা ফাঁকা'; desc = 'যানজট নেই। যাওয়ার ভালো সময়।';
+    document.getElementById('trafficDisplay').classList.add('visible');
   }
 
-  setTimeout(() => {
+  try {
+    const destName = document.getElementById('destLocation').value;
+    
+    // Traffic estimation logic
+    const hour = new Date().getHours();
+    let level, title, mul = 1.0, bestTimeLabel = '';
+
+    if ((hour >= 7 && hour <= 10) || (hour >= 17 && hour <= 20)) {
+      level = 'red'; mul = 1.6;
+      title = '🔴 যানজট বেশি'; 
+      bestTimeLabel = hour <= 10 ? 'দুপুর ১১:০০ টায় বের হলে সুবিধা হবে।' : 'রাত ৯:০০ টায় রাস্তা ফাঁকা হবে।';
+    } else if ((hour >= 11 && hour <= 16) || (hour >= 20 && hour <= 22)) {
+      level = 'yellow'; mul = 1.2;
+      title = '🟡 মাঝারি যানজট';
+      bestTimeLabel = 'যানজট মাঝারি। এখনই বের হতে পারেন।';
+    } else {
+      level = 'green'; mul = 1.0;
+      title = '🟢 রাস্তা ফাঁকা'; 
+      bestTimeLabel = 'রাস্তা ফাঁকা! দ্রুত গন্তব্যে পৌঁছানোর শ্রেষ্ঠ সময়।';
+    }
+
+    let routeHtml = '';
+    
+    // GPS Routing if destination is provided
+    if (destName) {
+      let dest = null;
+      if (destName.includes(',')) {
+        let parts = destName.split(',');
+        dest = { lat: parseFloat(parts[0]), lon: parseFloat(parts[1]) };
+      } else {
+        dest = await geocodeDest(destName);
+      }
+
+      if (dest) {
+        if (state.marker) state.marker.remove();
+        state.marker = L.marker([state.lat, state.lon]).addTo(state.map).bindPopup('আপনার অবস্থান').openPopup();
+        L.marker([dest.lat, dest.lon]).addTo(state.map).bindPopup(destName.includes(',') ? 'গন্তব্য' : destName);
+        
+        // Fetch alternative routes
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${state.lon},${state.lat};${dest.lon},${dest.lat}?overview=full&geometries=geojson&alternatives=true`;
+        const rtRes = await fetch(osrmUrl);
+        const rtData = await rtRes.json();
+        
+        if (rtData.routes && rtData.routes.length > 0) {
+          // Clear previous layers
+          routeLayers.forEach(l => state.map.removeLayer(l));
+          routeLayers = [];
+
+          let bounds = null;
+
+          // Draw all routes
+          rtData.routes.forEach((route, idx) => {
+             const distKw = (route.distance / 1000).toFixed(1);
+             const timeMin = Math.round(route.duration / 60);
+             const estTime = Math.round(timeMin * mul);
+             
+             if (idx === 0) {
+               // Primary Route
+               routeHtml += `<div class="route-item route-primary" style="margin-bottom:10px;">
+                 <strong>প্রধান রুট:</strong> ${distKw} কিমি <br>
+                 <span style="color:var(--text); font-size:1.1rem;">⏱ ${estTime} মিনিট</span> (বর্তমান ট্রাফিক অনুযায়ী)
+               </div>`;
+               const layer = L.geoJSON(route.geometry, { style: { color: '#00d4ff', weight: 5, opacity: 0.9 } }).addTo(state.map);
+               routeLayers.push(layer);
+               bounds = layer.getBounds();
+             } else {
+               // Alternative Route
+               routeHtml += `<div class="route-item route-alt">
+                 <strong>বিকল্প রুট ${idx}:</strong> ${distKw} কিমি <br>
+                 ⏱ ${estTime} মিনিট
+               </div>`;
+               const layer = L.geoJSON(route.geometry, { style: { color: '#888', weight: 4, opacity: 0.5, dashArray: '5, 5' } }).addTo(state.map);
+               routeLayers.push(layer);
+             }
+          });
+
+          if (bounds) state.map.fitBounds(bounds, { padding: [50, 50] });
+        }
+      }
+    } else {
+      updateMapLocation(); // Reset to circle if no dest
+    }
+
+    // Combine UI
     const indicator = document.querySelector('.traffic-indicator');
     indicator.className = `traffic-indicator traffic-${level}`;
-    document.getElementById('trafficTitle').textContent = title;
-    document.getElementById('trafficDesc').textContent = `${desc} | আপডেট: ${new Date().toLocaleTimeString('bn-BD')}`;
-    updateMapLocation();
-    btn.innerHTML = '🔄 ট্রাফিক চেক করুন';
+    document.getElementById('trafficTitle').innerHTML = title;
+    
+    let descHtml = `আপডেট: ${new Date().toLocaleTimeString('bn-BD')}<br>`;
+    if (routeHtml) descHtml += routeHtml;
+    
+    descHtml += `<div class="best-time-box">
+      <span style="font-size:1.2rem;">💡</span> 
+      <span><strong>পরামর্শ:</strong> ${bestTimeLabel}</span>
+    </div>`;
+
+    document.getElementById('trafficDesc').innerHTML = descHtml;
+    addLog(`🚦 রুট আপডেট: ${title}`);
+    
+  } catch(e) {
+    showAlert('botAlert', 'রুট পেতে সমস্যা হয়েছে!', 'error');
+  } finally {
+    btn.innerHTML = '🔄 রুট ও ট্রাফিক চেক করুন';
     btn.disabled = false;
-    addLog(`🚦 ট্রাফিক আপডেট: ${title}`);
-  }, 1200);
+  }
 }
+
 
 // === TELEGRAM ===
 async function testTelegram() {
