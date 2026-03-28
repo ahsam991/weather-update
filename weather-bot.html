@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>আবহাওয়া বট — ঢাকা</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7dff8a;
+    --text: #e8eaf2;
+    --muted: #6b7a99;
+    --border: rgba(0,212,255,0.15);
+    --glow: 0 0 30px rgba(0,212,255,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tiro Bangla', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    position: relative;
+  }
+
+  .logo-line {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, var(--accent), #0070ff, var(--accent));
+    background-size: 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(125,255,138,0.1);
+    border: 1px solid rgba(125,255,138,0.3);
+    color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-top: 12px;
+    letter-spacing: 2px;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* Setup Panel */
+  .setup-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: var(--glow);
+  }
+
+  .panel-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  input, select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+
+  select option { background: var(--surface2); }
+
+  /* Token input */
+  .token-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+  }
+
+  .token-row .form-group { flex: 1; }
+
+  /* Buttons */
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    padding: 13px 22px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0070ff);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.4);
+  }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(0,212,255,0.1);
+  }
+
+  .btn-danger {
+    background: rgba(255,107,53,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(255,107,53,0.3);
+  }
+
+  .btn-danger:hover { background: rgba(255,107,53,0.25); }
+
+  .btn-full { width: 100%; margin-top: 8px; }
+
+  /* Location bar */
+  .location-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .location-bar input { flex: 1; }
+
+  /* Schedule Grid */
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 500px) {
+    .schedule-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .schedule-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .schedule-item:hover { border-color: var(--accent); }
+
+  .schedule-item.active {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    box-shadow: 0 0 20px rgba(0,212,255,0.1);
+  }
+
+  .schedule-item .icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .schedule-item .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .schedule-item .time {
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 4px;
+  }
+
+  /* Weather Display */
+  .weather-main {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--glow);
+    display: none;
+  }
+
+  .weather-main.visible { display: block; animation: fadeSlideIn 0.5s ease; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .weather-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .weather-location {
+    font-size: 1.3rem;
+    color: var(--text);
+  }
+
+  .weather-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  .weather-temp-big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .weather-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .weather-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .weather-card .w-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .weather-card .w-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .weather-card .w-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* Traffic Section */
+  .traffic-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  .traffic-section.visible { display: block; animation: fadeSlideIn 0.5s ease 0.1s both; }
+
+  .traffic-status {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: var(--surface2);
+    border-radius: 12px;
+    margin-top: 16px;
+  }
+
+  .traffic-indicator {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .traffic-green { background: var(--accent3); box-shadow: 0 0 12px var(--accent3); }
+  .traffic-yellow { background: #ffd700; box-shadow: 0 0 12px #ffd700; }
+  .traffic-red { background: #ff4444; box-shadow: 0 0 12px #ff4444; animation: blink 1s ease infinite; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .traffic-text { flex: 1; }
+  .traffic-title { font-size: 1rem; margin-bottom: 4px; }
+  .traffic-desc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* Map */
+  #map {
+    height: 280px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-top: 16px;
+    overflow: hidden;
+  }
+
+  /* Bot Messages */
+  .bot-messages {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  .bot-messages.visible { display: block; animation: fadeSlideIn 0.5s ease 0.2s both; }
+
+  .message-log {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+
+  .message-log::-webkit-scrollbar { width: 4px; }
+  .message-log::-webkit-scrollbar-track { background: var(--surface2); border-radius: 4px; }
+  .message-log::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+  .msg-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border-left: 3px solid var(--accent);
+    animation: fadeSlideIn 0.3s ease;
+  }
+
+  .msg-item.sent { border-left-color: var(--accent3); }
+  .msg-item.error { border-left-color: var(--accent2); }
+
+  .msg-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    white-space: nowrap;
+    margin-top: 3px;
+  }
+
+  .msg-text { font-size: 0.85rem; line-height: 1.5; }
+
+  /* Scheduler */
+  .scheduler-status {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .next-run {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .countdown {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: var(--accent2);
+    letter-spacing: 2px;
+  }
+
+  /* Alert box */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .alert.show { display: block; animation: fadeSlideIn 0.3s ease; }
+  .alert-success { background: rgba(125,255,138,0.1); border: 1px solid rgba(125,255,138,0.3); color: var(--accent3); }
+  .alert-error { background: rgba(255,107,53,0.1); border: 1px solid rgba(255,107,53,0.3); color: var(--accent2); }
+  .alert-info { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3); color: var(--accent); }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 30px 0 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--surface2);
+    color: var(--accent);
+    box-shadow: 0 0 15px rgba(0,212,255,0.15);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Chat ID helper */
+  .helper-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 6px;
+  }
+
+  .helper-text a { color: var(--accent); text-decoration: none; }
+
+  /* Radius slider */
+  .slider-wrap { display: flex; align-items: center; gap: 12px; }
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 4px;
+    border: none;
+    padding: 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0,212,255,0.5);
+  }
+  .range-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    min-width: 50px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo-line">আবহাওয়া বট</div>
+    <div class="subtitle">Weather · Traffic · Telegram · Dhaka</div>
+    <div class="live-badge"><span class="live-dot"></span> LIVE SYSTEM</div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('setup')">⚙ সেটআপ</button>
+    <button class="tab" onclick="switchTab('weather')">🌤 আবহাওয়া</button>
+    <button class="tab" onclick="switchTab('traffic')">🚦 ট্রাফিক</button>
+    <button class="tab" onclick="switchTab('bot')">📱 বট লগ</button>
+  </div>
+
+  <!-- SETUP TAB -->
+  <div id="tab-setup" class="tab-content active">
+    <div class="setup-panel">
+      <div class="panel-title">📍 লোকেশন সেটআপ</div>
+      <div class="location-bar">
+        <input type="text" id="locationName" placeholder="এলাকার নাম লিখুন (যেমন: মিরপুর, ঢাকা)" />
+        <button class="btn btn-secondary" onclick="getMyLocation()">📡 GPS</button>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>রেডিয়াস (কিমি)</label>
+        <div class="slider-wrap">
+          <input type="range" id="radius" min="1" max="20" value="5" oninput="updateRadius(this.value)">
+          <span class="range-val" id="radiusVal">5 কিমি</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-panel">
+      <div class="panel-title">📱 Telegram বট সেটআপ</div>
+      <div class="token-row">
+        <div class="form-group">
+          <label>Bot Token (BotFather থেকে নিন)</label>
+          <input type="password" id="botToken" placeholder="1234567890:AABBcc..." />
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label>আপনার Telegram Chat ID</label>
+        <input type="text" id="chatId" placeholder="আপনার Chat ID" />
+        <div class="helper-text">Chat ID জানতে: <a href="https://t.me/userinfobot" target="_blank">@userinfobot</a> এ মেসেজ করুন</div>
+      </div>
+      <button class="btn btn-secondary" onclick="testTelegram()" style="width:100%">🔗 সংযোগ পরীক্ষা করুন</button>
+      <div id="telegramAlert" class="alert"></div>
+    </div>
+
+    <div class="setup-panel">
+      <div class="panel-title">⏰ স্বয়ংক্রিয় আপডেট সময়</div>
+      <div class="schedule-grid">
+        <div class="schedule-item active" id="sch-morning" onclick="toggleSchedule('morning')">
+          <div class="icon">🌅</div>
+          <div class="label">সকাল</div>
+          <div class="time">08:00</div>
+        </div>
+        <div class="schedule-item active" id="sch-office" onclick="toggleSchedule('office')">
+          <div class="icon">🚗</div>
+          <div class="label">অফিস</div>
+          <div class="time">09:00</div>
+        </div>
+        <div class="schedule-item" id="sch-noon" onclick="toggleSchedule('noon')">
+          <div class="icon">☀️</div>
+          <div class="label">দুপুর</div>
+          <div class="time">13:00</div>
+        </div>
+        <div class="schedule-item active" id="sch-evening" onclick="toggleSchedule('evening')">
+          <div class="icon">🌆</div>
+          <div class="label">সন্ধ্যা</div>
+          <div class="time">17:00</div>
+        </div>
+        <div class="schedule-item" id="sch-night" onclick="toggleSchedule('night')">
+          <div class="icon">🌙</div>
+          <div class="label">রাত</div>
+          <div class="time">21:00</div>
+        </div>
+        <div class="schedule-item" id="sch-custom" onclick="toggleSchedule('custom')">
+          <div class="icon">🔧</div>
+          <div class="label">কাস্টম</div>
+          <div class="time" id="customTimeDisplay">--:--</div>
+        </div>
+      </div>
+
+      <div id="customTimeInput" style="display:none; margin-bottom:12px;">
+        <div class="form-group">
+          <label>কাস্টম সময়</label>
+          <input type="time" id="customTime" onchange="updateCustomTime(this.value)" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" onclick="startBot()">
+        🚀 বট চালু করুন
+      </button>
+      <button class="btn btn-danger btn-full" style="margin-top:10px;" onclick="stopBot()">
+        ⏹ বট বন্ধ করুন
+      </button>
+      <div id="botAlert" class="alert"></div>
+    </div>
+  </div>
+
+  <!-- WEATHER TAB -->
+  <div id="tab-weather" class="tab-content">
+    <div class="setup-panel">
+      <div class="panel-title">🌤 আবহাওয়া তথ্য</div>
+      <button class="btn btn-primary" onclick="fetchWeatherManual()" style="width:100%">
+        🔄 এখনই আপডেট করুন
+      </button>
+    </div>
+
+    <div class="weather-main" id="weatherDisplay">
+      <div class="weather-header">
+        <div>
+          <div class="weather-location" id="wLocation">—</div>
+          <div class="weather-time" id="wTime">—</div>
+        </div>
+        <div class="weather-temp-big" id="wTemp">—°</div>
+      </div>
+      <div style="font-size:1.5rem; margin-bottom:8px;" id="wDesc">—</div>
+      <div class="weather-cards" id="weatherCards"></div>
+    </div>
+  </div>
+
+  <!-- TRAFFIC TAB -->
+  <div id="tab-traffic" class="tab-content">
+    <div class="setup-panel">
+      <div class="panel-title">🚦 ট্রাফিক পরিস্থিতি</div>
+      <button class="btn btn-primary" onclick="fetchTrafficManual()" style="width:100%">
+        🔄 ট্রাফিক চেক করুন
+      </button>
+    </div>
+
+    <div class="traffic-section" id="trafficDisplay">
+      <div class="panel-title">রাস্তার অবস্থা</div>
+      <div class="traffic-status" id="trafficStatus">
+        <div class="traffic-indicator traffic-green"></div>
+        <div class="traffic-text">
+          <div class="traffic-title" id="trafficTitle">—</div>
+          <div class="traffic-desc" id="trafficDesc">—</div>
+        </div>
+      </div>
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <!-- BOT LOG TAB -->
+  <div id="tab-bot" class="tab-content">
+    <div class="bot-messages visible">
+      <div class="panel-title">📋 বট লগ</div>
+      <div class="message-log" id="messageLog">
+        <div class="msg-item">
+          <div class="msg-time">--:--</div>
+          <div class="msg-text">বট প্রস্তুত। সেটআপ ট্যাবে গিয়ে কনফিগার করুন।</div>
+        </div>
+      </div>
+      <div class="scheduler-status" id="schedulerStatus">
+        <div>
+          <div class="next-run">পরবর্তী আপডেট</div>
+          <div id="nextRunTime" style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--muted); margin-top:4px;">বট চালু নেই</div>
+        </div>
+        <div class="countdown" id="countdown">--:--:--</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>আবহাওয়া বট · Open-Meteo · OpenStreetMap · Telegram API · সম্পূর্ণ বিনামূল্যে</footer>
+</div>
+
+<!-- Leaflet Map -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<script>
+// === STATE ===
+let state = {
+  lat: 23.8103, lon: 90.4125, // Dhaka default
+  radius: 5,
+  botToken: '',
+  chatId: '',
+  schedules: { morning: true, office: true, noon: false, evening: true, night: false, custom: false },
+  customTime: '',
+  botRunning: false,
+  intervals: [],
+  map: null,
+  marker: null,
+  circle: null,
+  weatherData: null
+};
+
+const SCHEDULE_TIMES = {
+  morning: '08:00',
+  office: '09:00',
+  noon: '13:00',
+  evening: '17:00',
+  night: '21:00'
+};
+
+// Weather condition mapping
+const WMO_CODES = {
+  0: ['☀️','পরিষ্কার আকাশ'], 1: ['🌤','প্রধানত পরিষ্কার'],
+  2: ['⛅','আংশিক মেঘলা'], 3: ['☁️','সম্পূর্ণ মেঘাচ্ছন্ন'],
+  45: ['🌫','কুয়াশা'], 48: ['🌫','হিমকুয়াশা'],
+  51: ['🌦','হালকা গুঁড়ি বৃষ্টি'], 53: ['🌦','মাঝারি গুঁড়ি বৃষ্টি'],
+  55: ['🌧','ভারি গুঁড়ি বৃষ্টি'], 61: ['🌧','হালকা বৃষ্টি'],
+  63: ['🌧','মাঝারি বৃষ্টি'], 65: ['🌧','ভারি বৃষ্টি'],
+  80: ['🌦','হালকা বর্ষণ'], 81: ['🌧','মাঝারি বর্ষণ'],
+  82: ['⛈','ভারি বর্ষণ'], 95: ['⛈','বজ্রঝড়'],
+  96: ['⛈','শিলাসহ বজ্রঝড়'], 99: ['⛈','ভারি শিলাবৃষ্টি']
+};
+
+// Wind direction
+function windDir(deg) {
+  const dirs = ['উত্তর','উ-পূ','পূর্ব','দ-পূ','দক্ষিণ','দ-পশ্চিম','পশ্চিম','উ-পশ্চিম'];
+  return dirs[Math.round(deg / 45) % 8];
+}
+
+// === TAB SWITCHING ===
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+  if (tab === 'traffic' && !state.map) initMap();
+}
+
+// === RADIUS ===
+function updateRadius(val) {
+  state.radius = parseInt(val);
+  document.getElementById('radiusVal').textContent = val + ' কিমি';
+  if (state.circle) state.circle.setRadius(state.radius * 1000);
+}
+
+// === SCHEDULE ===
+function toggleSchedule(key) {
+  if (key === 'custom') {
+    const el = document.getElementById('customTimeInput');
+    state.schedules.custom = !state.schedules.custom;
+    el.style.display = state.schedules.custom ? 'block' : 'none';
+  } else {
+    state.schedules[key] = !state.schedules[key];
+  }
+  document.getElementById('sch-' + key).classList.toggle('active', state.schedules[key]);
+}
+
+function updateCustomTime(val) {
+  state.customTime = val;
+  document.getElementById('customTimeDisplay').textContent = val || '--:--';
+}
+
+// === LOCATION ===
+function getMyLocation() {
+  if (!navigator.geolocation) { showAlert('botAlert', 'GPS সমর্থিত নয়', 'error'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    state.lat = pos.coords.latitude;
+    state.lon = pos.coords.longitude;
+    document.getElementById('locationName').value = `${state.lat.toFixed(4)}, ${state.lon.toFixed(4)}`;
+    addLog('✅ GPS লোকেশন নেওয়া হয়েছে');
+    if (state.map) updateMapLocation();
+  }, () => showAlert('botAlert', 'GPS অ্যাক্সেস পাওয়া যায়নি', 'error'));
+}
+
+// === MAP ===
+function initMap() {
+  if (state.map) return;
+  state.map = L.map('map').setView([state.lat, state.lon], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap',
+    maxZoom: 18
+  }).addTo(state.map);
+  updateMapLocation();
+}
+
+function updateMapLocation() {
+  if (!state.map) return;
+  state.map.setView([state.lat, state.lon], 13);
+  if (state.marker) state.marker.remove();
+  if (state.circle) state.circle.remove();
+  state.marker = L.marker([state.lat, state.lon])
+    .addTo(state.map)
+    .bindPopup('আপনার এলাকা').openPopup();
+  state.circle = L.circle([state.lat, state.lon], {
+    radius: state.radius * 1000,
+    color: '#00d4ff', fillColor: '#00d4ff', fillOpacity: 0.08, weight: 2
+  }).addTo(state.map);
+}
+
+// === WEATHER API ===
+async function fetchWeather() {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,precipitation,surface_pressure&timezone=Asia%2FDhaka`;
+  const res = await fetch(url);
+  const data = await res.json();
+  return data.current;
+}
+
+async function fetchWeatherManual() {
+  const btn = event.target;
+  btn.innerHTML = '<span class="spinner"></span>লোড হচ্ছে...';
+  btn.disabled = true;
+  try {
+    const loc = document.getElementById('locationName').value;
+    if (loc && !loc.includes(',')) await geocodeLocation(loc);
+    const w = await fetchWeather();
+    displayWeather(w);
+    document.getElementById('tab-weather').querySelector('.setup-panel').style.display = 'none';
+    switchTabDirect('weather');
+  } catch(e) {
+    showAlert('botAlert', 'আবহাওয়া তথ্য পেতে সমস্যা হয়েছে', 'error');
+  } finally {
+    btn.innerHTML = '🔄 এখনই আপডেট করুন';
+    btn.disabled = false;
+  }
+}
+
+async function geocodeLocation(name) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=json&limit=1`);
+    const data = await res.json();
+    if (data.length > 0) {
+      state.lat = parseFloat(data[0].lat);
+      state.lon = parseFloat(data[0].lon);
+    }
+  } catch(e) {}
+}
+
+function displayWeather(w) {
+  const [icon, desc] = WMO_CODES[w.weather_code] || ['🌡','অজানা'];
+  document.getElementById('wLocation').textContent = document.getElementById('locationName').value || 'ঢাকা';
+  document.getElementById('wTime').textContent = new Date().toLocaleString('bn-BD', { weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  document.getElementById('wTemp').textContent = Math.round(w.temperature_2m) + '°';
+  document.getElementById('wDesc').textContent = icon + ' ' + desc;
+
+  const cards = [
+    { icon: '🌡', value: Math.round(w.apparent_temperature) + '°C', label: 'অনুভূত' },
+    { icon: '💧', value: w.relative_humidity_2m + '%', label: 'আর্দ্রতা' },
+    { icon: '💨', value: w.wind_speed_10m + ' km/h', label: 'বাতাস' },
+    { icon: '🧭', value: windDir(w.wind_direction_10m), label: 'দিক' },
+    { icon: '🌧', value: (w.precipitation || 0) + ' mm', label: 'বৃষ্টি' },
+    { icon: '🔵', value: Math.round(w.surface_pressure) + ' hPa', label: 'চাপ' }
+  ];
+
+  document.getElementById('weatherCards').innerHTML = cards.map(c =>
+    `<div class="weather-card"><div class="w-icon">${c.icon}</div><div class="w-value">${c.value}</div><div class="w-label">${c.label}</div></div>`
+  ).join('');
+
+  document.getElementById('weatherDisplay').classList.add('visible');
+  state.weatherData = w;
+}
+
+// === TRAFFIC ===
+async function fetchTrafficManual() {
+  const btn = event.target;
+  btn.innerHTML = '<span class="spinner"></span>লোড হচ্ছে...';
+  btn.disabled = true;
+
+  if (!state.map) {
+    document.getElementById('trafficDisplay').classList.add('visible');
+    setTimeout(() => { initMap(); updateMapLocation(); }, 300);
+  }
+  document.getElementById('trafficDisplay').classList.add('visible');
+
+  // Simulate traffic (OpenStreetMap doesn't provide live traffic, this is time-based estimation)
+  const hour = new Date().getHours();
+  let level, title, desc, colorClass;
+
+  if ((hour >= 7 && hour <= 10) || (hour >= 17 && hour <= 20)) {
+    level = 'red'; title = '🔴 যানজট বেশি'; desc = 'পিক আওয়ার — রাস্তায় ভিড় বেশি। বের হতে বাড়তি সময় রাখুন।';
+  } else if ((hour >= 11 && hour <= 16) || (hour >= 20 && hour <= 22)) {
+    level = 'yellow'; title = '🟡 মাঝারি যানজট'; desc = 'স্বাভাবিক ট্রাফিক। সতর্কে চালান।';
+  } else {
+    level = 'green'; title = '🟢 রাস্তা ফাঁকা'; desc = 'যানজট নেই। যাওয়ার ভালো সময়।';
+  }
+
+  setTimeout(() => {
+    const indicator = document.querySelector('.traffic-indicator');
+    indicator.className = `traffic-indicator traffic-${level}`;
+    document.getElementById('trafficTitle').textContent = title;
+    document.getElementById('trafficDesc').textContent = `${desc} | আপডেট: ${new Date().toLocaleTimeString('bn-BD')}`;
+    updateMapLocation();
+    btn.innerHTML = '🔄 ট্রাফিক চেক করুন';
+    btn.disabled = false;
+    addLog(`🚦 ট্রাফিক আপডেট: ${title}`);
+  }, 1200);
+}
+
+// === TELEGRAM ===
+async function testTelegram() {
+  const token = document.getElementById('botToken').value.trim();
+  const chatId = document.getElementById('chatId').value.trim();
+
+  if (!token || !chatId) {
+    showAlert('telegramAlert', 'Bot Token এবং Chat ID দিন', 'error'); return;
+  }
+
+  state.botToken = token;
+  state.chatId = chatId;
+
+  showAlert('telegramAlert', '⏳ সংযোগ পরীক্ষা করা হচ্ছে...', 'info');
+
+  try {
+    const msg = `✅ আবহাওয়া বট সংযুক্ত হয়েছে!\n\n🕐 সময়: ${new Date().toLocaleString('bn-BD')}\n📍 এলাকা: ${document.getElementById('locationName').value || 'ঢাকা'}\n\nআপনি আবহাওয়া ও ট্রাফিক আপডেট পাবেন।`;
+    const ok = await sendTelegramMessage(msg);
+    if (ok) {
+      showAlert('telegramAlert', '✅ Telegram সংযোগ সফল! মেসেজ পাঠানো হয়েছে।', 'success');
+      addLog('✅ Telegram সংযোগ স্থাপিত');
+    } else {
+      showAlert('telegramAlert', '❌ সংযোগ ব্যর্থ। Token বা Chat ID যাচাই করুন।', 'error');
+    }
+  } catch(e) {
+    showAlert('telegramAlert', '❌ সংযোগ ত্রুটি: ' + e.message, 'error');
+  }
+}
+
+async function sendTelegramMessage(text) {
+  if (!state.botToken || !state.chatId) return false;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${state.botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: state.chatId, text, parse_mode: 'HTML' })
+    });
+    const data = await res.json();
+    return data.ok;
+  } catch(e) { return false; }
+}
+
+async function buildAndSendUpdate() {
+  try {
+    const loc = document.getElementById('locationName').value || 'ঢাকা';
+    if (loc && !loc.includes(',')) await geocodeLocation(loc);
+    const w = await fetchWeather();
+    const [icon, desc] = WMO_CODES[w.weather_code] || ['🌡','অজানা'];
+
+    const hour = new Date().getHours();
+    let traffic;
+    if ((hour >= 7 && hour <= 10) || (hour >= 17 && hour <= 20)) traffic = '🔴 যানজট বেশি (পিক আওয়ার)';
+    else if ((hour >= 11 && hour <= 16)) traffic = '🟡 মাঝারি যানজট';
+    else traffic = '🟢 রাস্তা ফাঁকা';
+
+    const msg = `🌍 <b>${loc} — আবহাওয়া আপডেট</b>\n` +
+      `🕐 ${new Date().toLocaleString('bn-BD')}\n\n` +
+      `${icon} <b>${desc}</b>\n` +
+      `🌡 তাপমাত্রা: ${Math.round(w.temperature_2m)}°C (অনুভূত: ${Math.round(w.apparent_temperature)}°C)\n` +
+      `💧 আর্দ্রতা: ${w.relative_humidity_2m}%\n` +
+      `💨 বাতাস: ${w.wind_speed_10m} km/h (${windDir(w.wind_direction_10m)})\n` +
+      `🌧 বৃষ্টি: ${w.precipitation || 0} mm\n\n` +
+      `🚦 <b>ট্রাফিক:</b> ${traffic}\n` +
+      `📍 রেডিয়াস: ${state.radius} কিমি`;
+
+    const ok = await sendTelegramMessage(msg);
+    if (ok) addLog('✅ Telegram আপডেট পাঠানো হয়েছে');
+    else addLog('❌ Telegram পাঠাতে সমস্যা হয়েছে', 'error');
+
+    displayWeather(w);
+  } catch(e) {
+    addLog('❌ আপডেট ত্রুটি: ' + e.message, 'error');
+  }
+}
+
+// === BOT START/STOP ===
+function startBot() {
+  const token = document.getElementById('botToken').value.trim();
+  const chatId = document.getElementById('chatId').value.trim();
+
+  if (!token || !chatId) {
+    showAlert('botAlert', '⚠️ আগে Bot Token এবং Chat ID দিন', 'error'); return;
+  }
+
+  state.botToken = token;
+  state.chatId = chatId;
+  state.botRunning = true;
+
+  // Clear old intervals
+  state.intervals.forEach(clearInterval);
+  state.intervals = [];
+
+  showAlert('botAlert', '✅ বট চালু হয়েছে! নির্ধারিত সময়ে আপডেট পাঠাবে।', 'success');
+  addLog('🚀 বট চালু হয়েছে');
+
+  // Check every minute
+  const ticker = setInterval(() => {
+    if (!state.botRunning) return;
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+    let shouldSend = false;
+    for (const [key, time] of Object.entries(SCHEDULE_TIMES)) {
+      if (state.schedules[key] && hhmm === time) { shouldSend = true; break; }
+    }
+    if (state.schedules.custom && state.customTime && hhmm === state.customTime) shouldSend = true;
+
+    if (shouldSend) {
+      addLog(`⏰ নির্ধারিত সময় (${hhmm}) — আপডেট পাঠানো হচ্ছে`);
+      buildAndSendUpdate();
+    }
+    updateCountdown();
+  }, 60000);
+
+  state.intervals.push(ticker);
+  updateCountdown();
+  buildAndSendUpdate(); // Send immediately
+}
+
+function stopBot() {
+  state.botRunning = false;
+  state.intervals.forEach(clearInterval);
+  state.intervals = [];
+  document.getElementById('nextRunTime').textContent = 'বট বন্ধ আছে';
+  document.getElementById('countdown').textContent = '--:--:--';
+  showAlert('botAlert', '⏹ বট বন্ধ করা হয়েছে', 'info');
+  addLog('⏹ বট বন্ধ করা হয়েছে');
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const times = [];
+
+  for (const [key, time] of Object.entries(SCHEDULE_TIMES)) {
+    if (!state.schedules[key]) continue;
+    const [h, m] = time.split(':').map(Number);
+    const t = new Date(); t.setHours(h, m, 0, 0);
+    if (t <= now) t.setDate(t.getDate() + 1);
+    times.push({ label: time, ms: t - now });
+  }
+
+  if (state.schedules.custom && state.customTime) {
+    const [h, m] = state.customTime.split(':').map(Number);
+    const t = new Date(); t.setHours(h, m, 0, 0);
+    if (t <= now) t.setDate(t.getDate() + 1);
+    times.push({ label: state.customTime, ms: t - now });
+  }
+
+  if (times.length === 0) return;
+  times.sort((a, b) => a.ms - b.ms);
+  const next = times[0];
+
+  document.getElementById('nextRunTime').textContent = `পরবর্তী আপডেট: ${next.label}`;
+  const h = Math.floor(next.ms / 3600000);
+  const m = Math.floor((next.ms % 3600000) / 60000);
+  const s = Math.floor((next.ms % 60000) / 1000);
+  document.getElementById('countdown').textContent =
+    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// Countdown ticker (every second)
+setInterval(() => { if (state.botRunning) updateCountdown(); }, 1000);
+
+// === HELPERS ===
+function addLog(text, type = 'info') {
+  const log = document.getElementById('messageLog');
+  const now = new Date().toLocaleTimeString('bn-BD');
+  const div = document.createElement('div');
+  div.className = `msg-item${type === 'error' ? ' error' : type === 'sent' ? ' sent' : ''}`;
+  div.innerHTML = `<div class="msg-time">${now}</div><div class="msg-text">${text}</div>`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function showAlert(id, msg, type) {
+  const el = document.getElementById(id);
+  el.className = `alert alert-${type} show`;
+  el.textContent = msg;
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function switchTabDirect(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.tab')[['setup','weather','traffic','bot'].indexOf(tab)].classList.add('active');
+}
+
+// Browser notification permission
+if ('Notification' in window) {
+  Notification.requestPermission();
+}
+</script>
+</body>
+</html>
